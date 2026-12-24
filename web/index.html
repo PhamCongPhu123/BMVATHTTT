@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AuthLab · Bảo mật tài khoản</title>
+<link rel="stylesheet" href="style.css">
+<header><nav><b><svg width="32" height="36" viewBox="0 0 32 36"><path fill="#007e63" d="M16 1L31 7V17Q30 29 16 35Q2 29 1 17V7Z"/><path d="M9 17l5 5 9-10" fill="none" stroke="white" stroke-width="3"/></svg>AuthLab</b><span>An toàn hệ thống thông tin</span><button id="help">ⓘ　Lý thuyết</button></nav></header>
+<main>
+<section class="hero">
+<small>PHÒNG THỰC HÀNH　 /　 01</small>
+<h1>Mật khẩu & MFA</h1>
+<p>Thử độ mạnh của mật khẩu và khám phá cách xác thực<br> đa yếu tố bảo vệ tài khoản của bạn.</p>
+</section>
+<div class="tabs">
+<button aria-pressed="true">01　Mật khẩu</button>
+<button aria-pressed="false">02　Mô phỏng dò mật khẩu</button>
+<button aria-pressed="false">03　Xác thực MFA</button>
+</div>
+<section class="grid">
+<article>
+<h2>Tạo mật khẩu</h2>
+<p>Chỉ dùng dữ liệu mẫu, tránh nhập mật khẩu thật.</p>
+<label for="pwd">Mật khẩu thử nghiệm</label>
+<div class="field"><input id="pwd" type="password" maxlength="128" autocomplete="off" value="123456"><button id="eye" aria-label="Hiện mật khẩu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+<div class="row"><button id="weak">Mẫu yếu</button><button id="strong">Mẫu mạnh</button></div>
+<button class="primary" id="next">Thử mô phỏng dò mật khẩu　 →</button>
+</article>
+<article aria-live="polite">
+<div class="row"><h2>Độ mạnh mật khẩu</h2><b id="grade"></b></div>
+<div id="meter"><i></i><i></i><i></i><i></i></div>
+<p id="hint"></p>
+<hr>
+<strong>Chính sách mật khẩu</strong>
+<ul id="checks"></ul>
+</article>
+</section>
+<section class="grid" hidden>
+<article><h2>Mô phỏng dò mật khẩu</h2>
+<p>John the Ripper là công cụ kiểm tra mật khẩu ngoại tuyến trên dữ liệu băm được phép đánh giá. Mật khẩu phổ biến thường được thử sớm.</p>
+<label>Kịch bản mẫu</label><select id="scenario" aria-label="Kịch bản mẫu"><option>Mật khẩu yếu</option><option>Mật khẩu mạnh</option></select>
+<button class="primary" id="run">Chạy mô phỏng　 →</button></article>
+<article><h2>Kết quả minh họa</h2><p>Hai kịch bản có kết quả định sẵn. Trang không chạy John the Ripper hay xử lý giá trị băm.</p><output id="result">Chọn kịch bản và chạy mô phỏng.</output>
+<p>Không tìm thấy trong một tập thử không đảm bảo mật khẩu an toàn. Khi lưu mật khẩu, hãy dùng hàm băm chuyên dụng như Argon2id với salt riêng.</p>
+<button id="toMfa">Thử MFA　 →</button></article>
+</section>
+<section class="grid" hidden>
+<article><h2>Khi mật khẩu đã bị lộ</h2><p>Giả sử người đăng nhập đã biết đúng mật khẩu. Hãy bật MFA để xem điều gì thay đổi.</p>
+<label><input type="checkbox" id="mfa" checked> Bật xác thực đa yếu tố</label>
+<div id="otpBox"><label for="otp">Mã từ thiết bị mô phỏng　<code id="code"></code></label><input id="otp" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Nhập 6 chữ số"></div>
+<button class="primary" id="login">Thử đăng nhập　 →</button></article>
+<article><h2>Quyết định truy cập</h2><output id="decision" aria-live="polite"></output><p>Mã trên cùng màn hình chỉ dùng để minh họa. Trong thực tế, yếu tố thứ hai phải độc lập với mật khẩu. Ưu tiên passkey hoặc khóa bảo mật để chống lừa đảo.</p></article>
+</section>
+<footer>AuthLab　 /　 Thực hành cục bộ · Không gửi mật khẩu lên máy chủ</footer>
+</main>
+<dialog><form method="dialog"><button style="float:right" aria-label="Đóng">×</button></form>
+<h2>Chính sách mật khẩu</h2>
+<p>Ưu tiên độ dài và tính khó đoán. Với đăng nhập chỉ bằng mật khẩu, NIST SP 800-63B-4 yêu cầu tối thiểu 15 ký tự. Dùng trình quản lý mật khẩu để tạo mật khẩu riêng cho từng dịch vụ. Tránh bắt đổi định kỳ nếu chưa có dấu hiệu bị lộ.</p>
+<p>Thang điểm trong bài chỉ xét độ dài và vài mẫu dễ đoán. Hệ thống thực cần đối chiếu danh sách mật khẩu phổ biến hoặc đã lộ và giới hạn số lần đăng nhập sai.</p>
+<h2>Vì sao cần MFA?</h2>
+<p>MFA kết hợp ít nhất hai loại yếu tố khác nhau, như điều bạn biết (mật khẩu), vật bạn có (khóa bảo mật) hoặc đặc điểm sinh trắc học. Hai mật khẩu vẫn chỉ là một loại yếu tố.</p>
+<p>Khi mật khẩu bị lộ, kẻ khác vẫn thiếu yếu tố thứ hai. Mã OTP có thể bị lừa lấy, vì vậy đừng chia sẻ mã hoặc duyệt yêu cầu lạ.</p>
+<a href="https://pages.nist.gov/800-63-4/sp800-63b.html" target="_blank" rel="noopener">Đọc hướng dẫn NIST ↗</a></dialog>
+<script src="app.js"></script>
+</html>

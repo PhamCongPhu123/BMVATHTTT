@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 250">
+<defs>
+<radialGradient id="glow"><stop stop-color="#08b888" stop-opacity=".65"/><stop offset="1" stop-color="#073936" stop-opacity="0"/></radialGradient>
+<linearGradient id="face" x2=".8" y2="1"><stop stop-color="#adffda"/><stop offset="1" stop-color="#14ce92"/></linearGradient>
+<linearGradient id="metal"><stop stop-color="#6daea2"/><stop offset=".42" stop-color="white"/><stop offset="1" stop-color="#96dcd2"/></linearGradient>
+<pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1" fill="#58c7ae" opacity=".35"/></pattern>
+<g id="wire" stroke="#38ba96" fill="none"><path d="M220 122L123 66H70M220 141L105 141L50 173H10M200 155L95 216H60"/><g fill="#78ffcd"><circle cx="70" cy="66" r="3"/><circle cx="10" cy="173" r="3"/><circle cx="60" cy="216" r="3"/></g></g>
+<path id="base" d="M255 111L385 170L255 230L125 170Z"/>
+</defs>
+<ellipse cx="255" cy="130" rx="245" ry="180" fill="url(#glow)"/>
+<path fill="url(#dots)" d="M20 0H490V250H20Z"/>
+<use href="#wire"/><use href="#wire" transform="translate(510 0) scale(-1 1)"/>
+<g stroke="#36cfac" stroke-linejoin="round"><use href="#base" y="17" fill="none"/><use href="#base" y="9" fill="#025f52"/><use href="#base" fill="#0d7361"/><use href="#base" y="-7" fill="#105349"/></g>
+<g transform="translate(183 12) skewY(12)">
+<path d="M30 85V47a36 36 0 0 1 72 0V90" fill="none" stroke="url(#metal)" stroke-width="18"/>
+<path d="M5 72L28 58H146V146L124 162H5Z" fill="#079a76"/>
+<path d="M5 72L28 58H146L123 74Z" fill="#cbffe8"/>
+<rect y="70" width="126" height="94" rx="9" fill="url(#face)" stroke="#baffdf"/>
+<path d="M58 119a12 12 0 1 1 10 0L72 139H54Z" fill="#063b37"/>
+</g>
+</svg>
