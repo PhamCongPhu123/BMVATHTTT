@@ -8,40 +8,95 @@
 <main>
 <section class="hero">
 <small>PHÒNG THỰC HÀNH　 /　 01</small>
-<h1>Mật khẩu & MFA</h1>
-<p>Đánh giá mật khẩu, thử mô phỏng và bảo vệ tài khoản<br> với Google Authenticator.</p>
+<h1>So sánh mật khẩu</h1>
+<p>Thử hai mật khẩu, đối chiếu kết quả thực nghiệm<br> và tìm hiểu vai trò của xác thực đa yếu tố.</p>
 </section>
 <div class="tabs">
-<button aria-pressed="true">01　Mật khẩu</button>
-<button aria-pressed="false">02　Mô phỏng dò mật khẩu</button>
+<button aria-pressed="true">01　Yếu và mạnh</button>
+<button aria-pressed="false">02　Kết quả thực nghiệm</button>
 <button aria-pressed="false">03　Tài khoản & MFA</button>
 </div>
-<section class="grid">
-<article>
-<h2>Tạo mật khẩu</h2>
-<p>Chỉ dùng dữ liệu mẫu, tránh nhập mật khẩu thật.</p>
-<label for="pwd">Mật khẩu thử nghiệm</label>
-<div class="field"><input id="pwd" type="password" maxlength="128" autocomplete="off" value="123456"><button id="eye" aria-label="Hiện mật khẩu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-<div class="row"><button id="weak">Mẫu yếu</button><button id="strong">Mẫu mạnh</button></div>
-<button class="primary" id="next">Thử mô phỏng dò mật khẩu　 →</button>
+<section class="grid" id="compare">
+<article id="cardA">
+<div class="row"><h2><label for="pwdA">Mật khẩu A</label></h2><b class="grade" aria-live="polite"></b></div>
+<div class="field"><input id="pwdA" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="128" value="123456" placeholder="Nhập mật khẩu mẫu">
+<button class="eye" aria-label="Ẩn mật khẩu A">Ẩn</button></div>
+<div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<ul></ul>
+<button class="restore">Dùng mẫu yếu</button>
 </article>
-<article aria-live="polite">
-<div class="row"><h2>Độ mạnh mật khẩu</h2><b id="grade"></b></div>
-<div id="meter"><i></i><i></i><i></i><i></i></div>
-<p id="hint"></p>
-<hr>
-<strong>Chính sách mật khẩu</strong>
-<ul id="checks"></ul>
+<article id="cardB">
+<div class="row"><h2><label for="pwdB">Mật khẩu B</label></h2><b class="grade" aria-live="polite"></b></div>
+<div class="field"><input id="pwdB" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="128" value="Mây-Rừng-Đèn-Sỏi-84!" placeholder="Nhập mật khẩu mẫu">
+<button class="eye" aria-label="Ẩn mật khẩu B">Ẩn</button></div>
+<div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<ul></ul>
+<button class="restore">Dùng mẫu mạnh</button>
 </article>
+<div class="wide row actions"><span>Chỉ dùng mật khẩu giả. Hai ô trên được xử lý ngay trong trình duyệt.</span>
+<button class="primary" id="next">Nhập kết quả thực nghiệm　 →</button></div>
+<details class="wide storage">
+<summary>AuthLab lưu mật khẩu bằng Argon2id như thế nào?</summary>
+<p>Khi bạn tạo tài khoản, máy chủ tạo một giá trị ngẫu nhiên riêng (salt), băm mật khẩu với salt rồi lưu chuỗi kết quả vào SQLite. Khi đăng nhập, thư viện Argon2 kiểm tra mật khẩu dựa trên chuỗi đã lưu.</p>
+<p>Hai ví dụ dưới đây dùng cùng một chuỗi công khai <b>AuthLab-demo</b>. Salt khác nhau tạo ra hai kết quả khác nhau. Các ví dụ này độc lập với hai ô nhập ở trên.</p>
+<strong>Lần 1</strong><code>$argon2id$v=19$m=65536,t=3,p=4$<mark>prjQxVJbau7R+L4JrKQ4og</mark>$K+aW1u4NkyJ2DzPBxcBFYQwRsEynfZC1cAf9YXXGJ4E</code>
+<strong>Lần 2</strong><code>$argon2id$v=19$m=65536,t=3,p=4$<mark>A1nkjLpt3xoNHhuqLz9C0Q</mark>$EBFPkVh3Qw3p7coTAZzANuBw+/4k/HoLlQlKeNLURBk</code>
+<p>Phần tô vàng là salt. Hai bản băm đều chứa tên thuật toán, phiên bản, thông số chi phí, salt và kết quả băm.</p>
+</details>
 </section>
-<section class="grid" hidden>
-<article><h2>Mô phỏng dò mật khẩu</h2>
-<p>John the Ripper là công cụ kiểm tra mật khẩu ngoại tuyến trên dữ liệu băm được phép đánh giá. Mật khẩu phổ biến thường được thử sớm.</p>
-<label for="scenario">Kịch bản mẫu</label><select id="scenario" aria-label="Kịch bản mẫu"><option>Mật khẩu yếu</option><option>Mật khẩu mạnh</option></select>
-<button class="primary" id="run">Chạy mô phỏng　 →</button></article>
-<article><h2>Kết quả minh họa</h2><p>Hai kịch bản có kết quả định sẵn. Trang không chạy John the Ripper hay xử lý giá trị băm.</p><progress max="100" value="0" id="progress" aria-label="Tiến trình mô phỏng"></progress><output id="result">Chọn kịch bản và chạy mô phỏng.</output>
-<p>Không tìm thấy trong một tập thử không đảm bảo mật khẩu an toàn. Khi lưu mật khẩu, hãy dùng hàm băm chuyên dụng như Argon2id với salt riêng.</p>
-<button id="toMfa">Tạo tài khoản & thử MFA　 →</button></article>
+<section class="grid" id="analysis" hidden>
+<article>
+<h2>Kết quả John the Ripper</h2>
+<p>Nhập số liệu có sẵn từ hai lần đo được phép. Trang chỉ phân tích số liệu, không chạy công cụ. Không nhập mật khẩu hoặc bản băm.</p>
+<form id="measurements" autocomplete="off">
+<fieldset>
+<legend>Mẫu A <span id="descriptionA"></span></legend>
+<div class="measure">
+<label>Kết quả<select id="outcomeA" required>
+<option value="">Chọn kết quả</option>
+<option value="found">Đã tìm thấy</option>
+<option value="stopped">Chưa tìm thấy</option>
+</select></label>
+<label>Thời gian (giây)<input id="secondsA" type="text" inputmode="decimal" required placeholder="Giây" maxlength="16"></label>
+</div>
+</fieldset>
+<fieldset>
+<legend>Mẫu B <span id="descriptionB"></span></legend>
+<div class="measure">
+<label>Kết quả<select id="outcomeB" required>
+<option value="">Chọn kết quả</option>
+<option value="found">Đã tìm thấy</option>
+<option value="stopped">Chưa tìm thấy</option>
+</select></label>
+<label>Thời gian (giây)<input id="secondsB" type="text" inputmode="decimal" required placeholder="Giây" maxlength="16"></label>
+</div>
+</fieldset>
+<button class="primary">So sánh kết quả →</button>
+<div class="row tools">
+<button id="load" type="button">Nhập CSV</button><input id="file" type="file" accept=".csv,text/csv" hidden>
+<button type="reset">Xóa số liệu</button>
+</div>
+</form>
+<details class="format"><summary>Định dạng CSV</summary>
+<p>Dòng đầu là <code>sample,status,seconds</code>. Thêm hai dòng theo thứ tự A, B. Dùng <code>found</code> nếu đã tìm thấy hoặc <code>stopped</code> nếu chưa tìm thấy. Thời gian tính bằng giây, phần thập phân dùng dấu chấm.</p></details>
+<p id="warning" role="alert"></p>
+</article>
+<article id="report">
+<h2>Thời gian quan sát</h2>
+<p>So sánh hai mẫu trong cùng điều kiện đo. Với mẫu chưa tìm thấy, ghi thời gian theo dõi đến khi dừng.</p>
+<div id="empty">Chưa có kết quả. Nhập thời gian và trạng thái của cả hai mẫu để vẽ biểu đồ.</div>
+<div id="chart" hidden>
+<div class="row"><b>Mẫu A</b><span id="labelA"></span></div>
+<progress id="barA" aria-label="Thời gian quan sát mẫu A"></progress>
+<div class="row"><b>Mẫu B</b><span id="labelB"></span></div>
+<progress id="barB" aria-label="Thời gian quan sát mẫu B"></progress>
+<output id="summary"></output>
+<button id="save">Tải CSV</button>
+</div>
+<hr>
+<p>Thang điểm mật khẩu chỉ là ước lượng. Kết quả chưa tìm thấy trong một lần đo không đảm bảo mật khẩu an toàn.</p>
+<button id="toMfa">Thử đăng nhập với MFA →</button>
+</article>
 </section>
 <section class="grid" hidden id="account">
 <article>

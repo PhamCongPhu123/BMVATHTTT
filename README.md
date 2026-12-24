@@ -1,6 +1,6 @@
 # AuthLab · Mật khẩu và xác thực đa yếu tố
 
-Ứng dụng thực hành môn An toàn hệ thống thông tin. Hai tab đầu chạy trong trình duyệt. Tab **Tài khoản & MFA** kết nối đến máy chủ Python để đăng ký, đăng nhập, liên kết Google Authenticator và xem lịch sử.
+Ứng dụng thực hành môn An toàn hệ thống thông tin. Hai tab đầu so sánh mật khẩu và phân tích số liệu thực nghiệm tại trình duyệt. Chúng không gửi mật khẩu mẫu hoặc số liệu lên máy chủ. Tab **Tài khoản & MFA** kết nối đến máy chủ Python để đăng ký, đăng nhập, liên kết Google Authenticator và xem lịch sử.
 
 ## Chạy trên Windows 10/11
 
@@ -29,14 +29,22 @@ Nếu chưa có Python, chạy `winget install -e --id Python.Python.3.12` rồi
 
 ## Kịch bản thuyết trình 5 phút
 
-1. **Mật khẩu** — Nhấn Mẫu yếu rồi Mẫu mạnh. Thử một chuỗi lặp dài. Nhận xét về độ dài, tính độc nhất và khả năng bị đoán. Thang điểm là ví dụ đơn giản. Tab này không gửi dữ liệu nhập lên máy chủ.
-2. **Mô phỏng dò mật khẩu** — Chạy hai kịch bản. Quan sát thanh tiến trình. Kết quả và thời gian được dựng sẵn để minh họa, không phải phép đo từ John the Ripper. Giới hạn đăng nhập trực tuyến không ngăn được kiểm tra ngoại tuyến trên dữ liệu băm bị lộ.
+1. **Yếu và mạnh** — Đối chiếu hai mẫu A và B. Thử nhập một chuỗi lặp dài để thấy độ dài chỉ là một yếu tố. Mở mục Argon2id để chỉ ra hai salt khác nhau của cùng một chuỗi công khai. Hai ví dụ lưu trữ này độc lập với A và B. Điểm số chỉ dựa trên các quy tắc đơn giản, không dự đoán thời gian tìm ra mật khẩu.
+2. **Kết quả thực nghiệm** — Nếu có số liệu tổng hợp từ John the Ripper, chọn trạng thái và nhập số giây cho từng mẫu. Nhấn **So sánh kết quả** để trình chiếu biểu đồ. Thanh màu cam chỉ khoảng thời gian đã theo dõi tới khi dừng, không cho biết bao lâu mới tìm ra mật khẩu. Chỉ so sánh các lần đo trong cùng điều kiện. Nếu chưa có số liệu, để trống phần này. Trang không chạy John the Ripper và không tự tạo số liệu.
 3. **Tài khoản & MFA → Đăng ký** — Tạo tên gồm 4–32 chữ cái Latin không dấu, chữ số hoặc gạch dưới. Chọn mật khẩu thử riêng, dài 15–128 ký tự. Tránh mẫu công khai, chuỗi lặp, từ phổ biến và tên tài khoản. Đăng nhập lần đầu để thấy mật khẩu đã đủ cho tài khoản chưa bật MFA.
 4. **Tạm dừng chia sẻ màn hình.** Xác nhận mật khẩu rồi nhấn **Tạo mã QR để bật MFA**. Mở Google Authenticator trên điện thoại, nhấn **+ → Quét mã QR**. Nếu không quét được, nhập khóa thủ công theo thời gian. Điền mã 6 chữ số vào web và nhấn **Xác nhận bật MFA** trong vòng 5 phút. Kiểm tra trạng thái **Đã bật** trước khi tiếp tục trình chiếu. Không chụp, phát trực tiếp hoặc chia sẻ QR, khóa hay OTP.
 5. **So sánh** — Đăng xuất và đăng nhập lại. Đúng mật khẩu chỉ đưa đến bước xác minh. Nhập sai mã để thấy bị chặn, sau đó đợi mã mới trên điện thoại và nhập khi đã che màn hình. Xem hai sự kiện trong lịch sử. Giải thích hai yếu tố là điều bạn biết và thiết bị bạn sở hữu.
 6. **Kết thúc** — Có thể tắt MFA bằng mật khẩu và một mã mới trước khi xóa mục AuthLab trên điện thoại. Bản thực hành chưa có khôi phục khi mất thiết bị. Khi cần, tạo tài khoản thử khác.
 
 Mã TOTP đổi mỗi 30 giây. Mỗi mã chỉ dùng một lần, kể cả mã kích hoạt. Nếu bị từ chối, bật đồng bộ thời gian tự động trên cả hai thiết bị và đợi mã mới. Sau nhiều lần thử, chờ một phút. Mã TOTP vẫn có thể bị lừa lấy qua trang giả mạo.
+
+## Lưu và nhập số liệu
+
+Dùng **Tải CSV** để lưu kết quả trước khi tải lại trang hoặc sửa mẫu. **Nhập CSV** nhận tệp tóm tắt UTF-8 tối đa 1 KB, không nhận nhật ký công cụ, mật khẩu hay bản băm.
+
+- Dòng đầu ghi chính xác `sample,status,seconds`.
+- Hai dòng tiếp theo lần lượt là A và B. Mỗi dòng có ba trường phân cách bằng dấu phẩy. Trường thứ hai là `found` (đã tìm thấy) hoặc `stopped` (chưa tìm thấy khi dừng). Trường cuối là số giây dương với tối đa 6 chữ số thập phân, dùng dấu chấm.
+- CSV chỉ chứa nhãn A/B, trạng thái và thời gian. Kiểm tra thứ tự mẫu trước khi nhập. Sửa mật khẩu mẫu sẽ xóa kết quả hiện tại để tránh gán số liệu cũ cho mẫu mới.
 
 ## Chia sẻ tạm bằng Cloudflare Tunnel
 

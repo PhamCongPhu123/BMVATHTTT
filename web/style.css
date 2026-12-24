@@ -9,7 +9,7 @@ nav span{border-left:1px solid #d6dddd;padding-left:20px;margin-left:8px;color:#
 button,input,select{font:inherit;color:inherit;border:1px solid #d5dede;border-radius:9px;background:white;padding:10px 16px}
 button{font-size:14px;font-weight:bold;cursor:pointer}
 button:hover{color:#00745d;background:#ecfaf5;border-color:#70bda8}
-nav button,#grade{margin-left:auto}
+nav button{margin-left:auto}
 .hero{margin:32px 0 16px;padding:36px 44px;border-radius:20px;background:#073936 url(lock.svg) right center/auto 100% no-repeat;color:white}
 small{font:bold 12px monospace;letter-spacing:2px;color:#71ebbd}
 h1{font-size:clamp(32px,5vw,52px);letter-spacing:-2px;line-height:1.15;margin:15px 0 12px}
@@ -24,12 +24,12 @@ h2{margin:0;font-size:22px;letter-spacing:-.55px}
 label,strong{font-weight:bold;font-size:14px;display:block;margin:20px 0 8px}
 input:not([type=checkbox]),select{width:100%;min-width:0;padding:13px;font-size:17px}
 .field{position:relative;margin-bottom:14px}
-#pwd{padding-right:52px;font-family:monospace}
-#eye{position:absolute;right:4px;display:flex;border:0;color:#52706e}
+.field input:not([type=checkbox]){padding-right:72px;font-family:monospace}
+.eye{position:absolute;right:4px;display:flex;border:0;color:#52706e}
 .primary{width:100%;margin-top:26px;background:#007b60;border:none;color:white;padding:15px;font-size:16px}
 .primary:hover{background:#005947;color:white}
-#grade{color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,white);padding:4px 12px;border-radius:20px;font-size:14px}
-#meter{display:flex;gap:7px;margin:22px 0 14px}
+.grade{color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,white);padding:4px 12px;border-radius:20px;font-size:14px}
+.meter{display:flex;gap:7px;margin:22px 0 14px}
 i{border-radius:5px;height:8px;background:#e7edec;flex:1}
 i.on{background:var(--tone)}
 hr{border:none;border-top:1px solid #e4eaea}
@@ -60,7 +60,7 @@ h1{font-size:26px}
 article{padding:20px}
 h2{font-size:19px}
 .tabs button{font-size:13px;flex:1;align-self:stretch}
-#grade{padding:4px 8px}
+.grade{padding:4px 8px}
 }
 [hidden]{display:none!important}
 progress{width:100%;accent-color:#007b60}
@@ -90,3 +90,48 @@ time{margin-left:auto;color:#526867;font-size:13px;text-align:right}
 #regRules{font-size:14px}
 button:disabled{opacity:.65;cursor:wait}
 #otp,#activation,#disableCode{letter-spacing:3px}
+.wide{grid-column:1/-1}
+#compare{gap:18px}
+#compare h2 label{font:inherit;margin:0}
+#compare article{--tone:#586969}
+#compare [data-score="1"]{--tone:#c53836}
+#compare [data-score="2"]{--tone:#a05e00}
+#compare [data-score="3"]{--tone:#00768b}
+#compare [data-score="4"]{--tone:#007b60}
+#compare .field{margin-top:18px}
+#compare ul{font-size:14px}
+.restore{margin-top:18px;color:#007257}
+.actions{color:#526867;font-size:14px}
+.actions .primary{margin:0;width:auto;padding-inline:24px}
+.storage,.format{text-align:left;cursor:auto}
+.storage{padding:16px 20px;border:1px solid #d6e1df;border-radius:12px}
+.storage summary,.format summary{font-weight:bold;cursor:pointer}
+.storage code,.format code{font-size:14px;overflow-wrap:anywhere}
+.storage code{display:block;background:white;padding:12px}
+.storage p,.format p{margin:12px 0 0}
+mark{background:#ffe195}
+fieldset{border:none;padding:0;margin:18px 0 0;min-width:0}
+legend{font-weight:bold;padding:0}
+legend span{font-weight:normal;color:#58716c}
+.measure{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+.measure label{margin:6px 0 0;min-width:0}
+.measure select,.measure input:not([type=checkbox]){font-size:15px;font-weight:normal;height:49px;margin-top:5px}
+.tools{margin:14px 0 20px}
+#warning{color:#ac3333}
+#warning:empty{margin:0}
+#report hr{margin:24px 0}
+#empty{padding:42px 23px;text-align:center;border:1px dashed #b3c9c5;border-radius:10px;color:#4a6363;background:#f4f8f7}
+#chart progress{display:block;height:26px;margin-bottom:18px}
+#chart .stopped{accent-color:#b27014}
+#chart span{text-align:right}
+#chart b{flex-shrink:0}
+@media(max-width:700px){
+.actions{flex-direction:column}
+.actions .primary{width:100%}
+.measure{grid-template-columns:1fr}
+#compare h2{font-size:18px}
+}
+@media(max-width:440px){
+h1{font-size:23px;letter-spacing:-1.2px}
+.hero{background-size:175px;background-position:right -37px top}
+}

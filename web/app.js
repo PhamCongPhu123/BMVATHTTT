@@ -7,7 +7,6 @@ function show(index) {
 tabs.forEach((tab,i) => tab.onclick=()=>show(i))
 $('help').onclick=()=>document.querySelector('dialog').showModal()
 
-const password = $('pwd')
 function passwordRules(input){
   const value=input.normalize('NFC')
   const length=Array.from(value).length
@@ -27,58 +26,159 @@ function renderRules(target,rules){
     return item
   }))
 }
-function assess(){
-  const length=Array.from(password.value.normalize('NFC')).length
-  const rules=passwordRules(password.value)
-  renderRules($('checks'),rules)
-  const score=!length?0:!rules[1][0]||!rules[2][0]||length<8?1:length<15?2:length<20?3:4
-  $('grade').textContent=['Chưa nhập','Yếu','Trung bình','Khá','Mạnh'][score]
-  document.documentElement.style.setProperty('--tone',['#607474','#d74440','#ad6600','#00778c','#007b60'][score])
-  document.querySelectorAll('i').forEach((bar,i)=>bar.classList.toggle('on',i<score))
-  $('hint').textContent=score<3?'Hãy thử một cụm từ dài gồm nhiều từ ngẫu nhiên.':'Đạt tiêu chí mẫu. Luôn dùng mật khẩu riêng cho mỗi tài khoản.'
-  $('scenario').selectedIndex=score>=3?1:0
-  resetResult()
+
+const samples=['A','B']
+function assess(key){
+  const card=$('card'+key)
+  const value=$('pwd'+key).value.normalize('NFC')
+  const length=Array.from(value).length
+  const rules=passwordRules(value)
+  renderRules(card.querySelector('ul'),rules)
+  let score=0
+  if(length){
+    if(!rules[1][0] || !rules[2][0] || length<8) score=1
+    else if(length<15) score=2
+    else score=length<20?3:4
+  }
+  const grade=['Chưa nhập','Yếu','Trung bình','Khá','Mạnh'][score]
+  card.querySelector('.grade').textContent=grade
+  card.dataset.score=score
+  card.querySelectorAll('i').forEach((bar,i)=>bar.classList.toggle('on',i<score))
+  $('description'+key).textContent=' · '+length+' ký tự · '+grade
 }
-function reveal(show){
-  password.type=show?'text':'password'
-  $('eye').setAttribute('aria-label',show?'Ẩn mật khẩu':'Hiện mật khẩu')
-  $('eye').style.color=show?'#008563':''
+
+for(const key of samples){
+  const field=$('pwd'+key)
+  const card=$('card'+key)
+  const eye=card.querySelector('.eye')
+  eye.onclick=()=>{
+    const shown=field.type==='text'
+    field.type=shown?'password':'text'
+    eye.textContent=shown?'Hiện':'Ẩn'
+    eye.setAttribute('aria-label',eye.textContent+' mật khẩu '+key)
+  }
+  field.oninput=()=>{
+    assess(key)
+    // Measurements belong to a specific pair, even if the grades stay the same.
+    $('measurements').reset()
+  }
+  card.querySelector('.restore').onclick=()=>{
+    if(field.value!==field.defaultValue){
+      field.value=field.defaultValue
+      field.oninput()
+    }
+    if(field.type==='password') eye.click()
+  }
+  assess(key)
 }
-$('eye').onclick=()=>reveal(password.type==='password')
-password.oninput=assess
-for(const [id,sample] of [['weak','123456'],['strong','Mây-Rừng-Đèn-Sỏi-84!']]){
-  $(id).onclick=()=>{
-    password.value=sample
-    reveal(true)
-    assess()
+
+function switchPanel(index){
+  show(index)
+  tabs[index].focus({preventScroll:true})
+  tabs[index].scrollIntoView({block:'nearest'})
+}
+$('next').onclick=()=>switchPanel(1)
+$('toMfa').onclick=()=>switchPanel(2)
+
+const header='sample,status,seconds'
+let report=[]
+function clearReport(){
+  report=[]
+  $('warning').textContent=''
+  $('empty').hidden=false
+  $('chart').hidden=true
+  $('summary').textContent=''
+}
+$('measurements').onreset=clearReport
+$('measurements').oninput=clearReport
+
+function measurement(key,status,seconds){
+  if(!['found','stopped'].includes(status)) throw Error('Chọn kết quả cho mẫu '+key+'.')
+  if(!/^\d{1,9}([.]\d{1,6})?$/.test(seconds) || Number(seconds)<=0){
+    throw Error('Mẫu '+key+' cần thời gian lớn hơn 0, tối đa 9 chữ số trước dấu phẩy và 6 sau dấu phẩy.')
+  }
+  return {key,status,seconds:Number(seconds)}
+}
+
+function duration(seconds){
+  return seconds.toLocaleString('vi-VN',{maximumFractionDigits:6})+' giây'
+}
+
+function conclusion(a,b){
+  if(a.status==='stopped' && b.status==='stopped'){
+    return 'Cả hai mẫu đều chưa được tìm thấy khi dừng. Chưa đủ dữ liệu để xếp hạng độ khó đoán.'
+  }
+  if(a.status!==b.status){
+    const [found,other]=a.status==='found'?[a,b]:[b,a]
+    return 'Đã tìm thấy '+found.key+' sau '+duration(found.seconds)+'. '+other.key+
+      ' chưa được tìm thấy sau '+duration(other.seconds)+'. Không thể tính thời gian cần để tìm thấy '+other.key+'.'
+  }
+  if(a.seconds===b.seconds) return 'Hai mẫu được tìm thấy trong cùng khoảng thời gian ở độ chính xác đã ghi.'
+  const [first,last]=a.seconds<b.seconds?[a,b]:[b,a]
+  return 'Trong lần đo này, thời gian tìm thấy '+first.key+' ngắn hơn '+last.key+' một khoảng '+duration(last.seconds-first.seconds)+'.'
+}
+
+function display(results){
+  report=results
+  const max=Math.max(...results.map(row=>row.seconds))
+  for(const row of results){
+    const bar=$('bar'+row.key)
+    const found=row.status==='found'
+    const label=(found?'Đã tìm thấy · ':'Dừng sau ')+duration(row.seconds)
+    $('label'+row.key).textContent=label
+    bar.max=max
+    bar.value=row.seconds
+    bar.setAttribute('aria-valuetext',label)
+    bar.classList.toggle('stopped',!found)
+  }
+  $('summary').textContent=conclusion(...results)
+  $('empty').hidden=true
+  $('chart').hidden=false
+  $('warning').textContent=''
+  $('report').scrollIntoView({block:'nearest'})
+}
+
+$('measurements').onsubmit=event=>{
+  event.preventDefault()
+  clearReport()
+  try{
+    display(samples.map(key=>measurement(key,$('outcome'+key).value,$('seconds'+key).value.trim().replace(',','.'))))
+  }catch(error){
+    $('warning').textContent=error.message
   }
 }
-$('next').onclick=()=>show(1)
-let timer
-function resetResult(){
-  clearInterval(timer)
-  $('progress').value=0
-  $('run').textContent='Chạy mô phỏng　 →'
-  $('result').textContent='Chọn kịch bản và chạy mô phỏng.'
-}
-$('scenario').onchange=resetResult
-$('run').onclick=()=>{
-  if($('run').textContent==='Dừng mô phỏng') return resetResult()
-  const weak=$('scenario').selectedIndex===0
-  resetResult()
-  $('run').textContent='Dừng mô phỏng'
-  $('result').textContent='Chuẩn bị dữ liệu minh họa…'
-  timer=setInterval(()=>{
-    const percent=$('progress').value+=5
-    $('result').textContent=percent+'% · '+(percent<50?'Kiểm tra nhóm phổ biến…':'Kiểm tra phần còn lại của tập mẫu…')
-    if((weak && percent===30) || percent===100){
-      clearInterval(timer)
-      $('run').textContent='Chạy lại mô phỏng'
-      $('result').textContent=weak?
-        'Mẫu yếu · Tìm thấy trong nhóm mật khẩu phổ biến. Hãy đổi sang mật khẩu dài và duy nhất.':
-        'Mẫu mạnh · Không tìm thấy trong tập thử minh họa. Vẫn cần MFA để phòng trường hợp mật khẩu bị lộ.'
+
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async()=>{
+  const file=$('file').files[0]
+  if(!file) return
+  $('file').value=''
+  try{
+    if(file.size>1024) throw Error('Chỉ nhập CSV tóm tắt hai mẫu (tối đa 1 KB).')
+    const lines=(await file.text()).trim().split(/\r?\n/)
+    if(lines.length!==3 || lines[0]!==header) throw Error('Kiểm tra tiêu đề CSV và hai dòng A, B.')
+    const results=samples.map((key,i)=>{
+      const fields=lines[i+1].split(',')
+      if(fields.length!==3 || fields[0]!==key) throw Error('Sai định dạng dòng mẫu '+key+'.')
+      return measurement(...fields)
+    })
+    for(const row of results){
+      $('outcome'+row.key).value=row.status
+      $('seconds'+row.key).value=row.seconds
     }
-  },200)
+    display(results)
+  }catch(error){
+    clearReport()
+    $('warning').textContent=error.message
+  }
 }
-$('toMfa').onclick=()=>show(2)
-assess()
+
+$('save').onclick=()=>{
+  const rows=report.map(row=>[row.key,row.status,row.seconds].join(','))
+  const url=URL.createObjectURL(new Blob([[header,...rows].join('\r\n')],{type:'text/csv'}))
+  const link=document.createElement('a')
+  link.href=url
+  link.download='authlab-results.csv'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
