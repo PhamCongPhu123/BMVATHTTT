@@ -62,3 +62,31 @@ h2{font-size:19px}
 .tabs button{font-size:13px;flex:1;align-self:stretch}
 #grade{padding:4px 8px}
 }
+[hidden]{display:none!important}
+progress{width:100%;accent-color:#007b60}
+.close{float:right}
+.switch{display:flex;background:#edf4f2;border-radius:11px;padding:5px}
+.switch button{flex:1;border:0;color:#556e6b;background:transparent}
+.switch [aria-pressed=true]{color:#00745d;background:white;box-shadow:0 2px 6px #16393015}
+.link{border:0;margin:10px auto 0;display:block;color:#007b60}
+.steps{list-style:none;counter-reset:steps;padding:0;margin:22px 0 0}
+.steps li{position:relative;padding-left:45px}
+.steps li:before{content:counter(steps);counter-increment:steps;position:absolute;left:0;top:0;width:32px;height:32px;color:#00694f;background:#d8f6eb}
+.steps p{margin:3px 0 21px}
+.row{justify-content:space-between}
+.row button{flex-shrink:0}
+.badge{display:inline-block;background:#e7f8ef;border-radius:16px;font-size:13px;font-weight:bold;padding:5px 12px;color:#00684b}
+#challenge h2{margin-top:14px}
+#status.off{background:#fff1dc;color:#844c09}
+#notice.error,.danger{background:#fff0ef;color:#ac3333}
+#qr{display:block;width:min(265px,100%);margin:auto}
+details{text-align:center;color:#007b60;cursor:pointer}
+#events>div{padding:10px 0;border-top:1px solid #e5ecea;display:flex;align-items:center;gap:12px}
+#events>div:before{content:'✓';color:#007b60;font-weight:bold}
+#events>div.failed:before{content:'×';color:#c33}
+time{margin-left:auto;color:#526867;font-size:13px;text-align:right}
+#member hr{margin:20px 0}
+#account{overflow-wrap:anywhere}
+#regRules{font-size:14px}
+button:disabled{opacity:.65;cursor:wait}
+#otp,#activation,#disableCode{letter-spacing:3px}

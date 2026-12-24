@@ -9,12 +9,12 @@
 <section class="hero">
 <small>PHÒNG THỰC HÀNH　 /　 01</small>
 <h1>Mật khẩu & MFA</h1>
-<p>Thử độ mạnh của mật khẩu và khám phá cách xác thực<br> đa yếu tố bảo vệ tài khoản của bạn.</p>
+<p>Đánh giá mật khẩu, thử mô phỏng và bảo vệ tài khoản<br> với Google Authenticator.</p>
 </section>
 <div class="tabs">
 <button aria-pressed="true">01　Mật khẩu</button>
 <button aria-pressed="false">02　Mô phỏng dò mật khẩu</button>
-<button aria-pressed="false">03　Xác thực MFA</button>
+<button aria-pressed="false">03　Tài khoản & MFA</button>
 </div>
 <section class="grid">
 <article>
@@ -37,22 +37,83 @@
 <section class="grid" hidden>
 <article><h2>Mô phỏng dò mật khẩu</h2>
 <p>John the Ripper là công cụ kiểm tra mật khẩu ngoại tuyến trên dữ liệu băm được phép đánh giá. Mật khẩu phổ biến thường được thử sớm.</p>
-<label>Kịch bản mẫu</label><select id="scenario" aria-label="Kịch bản mẫu"><option>Mật khẩu yếu</option><option>Mật khẩu mạnh</option></select>
+<label for="scenario">Kịch bản mẫu</label><select id="scenario" aria-label="Kịch bản mẫu"><option>Mật khẩu yếu</option><option>Mật khẩu mạnh</option></select>
 <button class="primary" id="run">Chạy mô phỏng　 →</button></article>
-<article><h2>Kết quả minh họa</h2><p>Hai kịch bản có kết quả định sẵn. Trang không chạy John the Ripper hay xử lý giá trị băm.</p><output id="result">Chọn kịch bản và chạy mô phỏng.</output>
+<article><h2>Kết quả minh họa</h2><p>Hai kịch bản có kết quả định sẵn. Trang không chạy John the Ripper hay xử lý giá trị băm.</p><progress max="100" value="0" id="progress" aria-label="Tiến trình mô phỏng"></progress><output id="result">Chọn kịch bản và chạy mô phỏng.</output>
 <p>Không tìm thấy trong một tập thử không đảm bảo mật khẩu an toàn. Khi lưu mật khẩu, hãy dùng hàm băm chuyên dụng như Argon2id với salt riêng.</p>
-<button id="toMfa">Thử MFA　 →</button></article>
+<button id="toMfa">Tạo tài khoản & thử MFA　 →</button></article>
 </section>
-<section class="grid" hidden>
-<article><h2>Khi mật khẩu đã bị lộ</h2><p>Giả sử người đăng nhập đã biết đúng mật khẩu. Hãy bật MFA để xem điều gì thay đổi.</p>
-<label><input type="checkbox" id="mfa" checked> Bật xác thực đa yếu tố</label>
-<div id="otpBox"><label for="otp">Mã từ thiết bị mô phỏng　<code id="code"></code></label><input id="otp" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Nhập 6 chữ số"></div>
-<button class="primary" id="login">Thử đăng nhập　 →</button></article>
-<article><h2>Quyết định truy cập</h2><output id="decision" aria-live="polite"></output><p>Mã trên cùng màn hình chỉ dùng để minh họa. Trong thực tế, yếu tố thứ hai phải độc lập với mật khẩu. Ưu tiên passkey hoặc khóa bảo mật để chống lừa đảo.</p></article>
+<section class="grid" hidden id="account">
+<article>
+<div id="guest">
+<div class="switch">
+<button id="signIn" aria-pressed="true">Đăng nhập</button>
+<button id="signUp" aria-pressed="false">Đăng ký</button>
+</div>
+<form id="credentials" method="post">
+<label for="username">Tên tài khoản</label>
+<input id="username" autocomplete="username" required maxlength="32" placeholder="Ví dụ: sinhvien01" pattern="[a-zA-Z0-9_]{4,32}" title="4–32 chữ cái không dấu, số hoặc dấu gạch dưới">
+<label for="pass">Mật khẩu</label>
+<input id="pass" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu">
+<div id="policy" hidden><ul id="regRules"></ul></div>
+<button id="submit" class="primary">Đăng nhập →</button>
+</form>
+</div>
+<form id="challenge" method="post" hidden>
+<span class="badge">Bước 2 / 2</span>
+<h2>Xác thực đăng nhập</h2>
+<p>Mật khẩu đúng. Mở Google Authenticator và nhập mã mới cho <b id="challengeName"></b>.</p>
+<label for="otp">Mã xác thực</label>
+<input id="otp" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6}" maxlength="6" placeholder="6 chữ số">
+<button class="primary">Xác thực và đăng nhập →</button>
+<button type="button" id="cancel" class="link">Quay lại đăng nhập</button>
+</form>
+<div id="member" hidden>
+<div class="row"><h2 id="displayName"></h2><button id="logout">Đăng xuất</button></div>
+<hr>
+<div class="row"><b>Google Authenticator</b><span id="status" class="badge"></span></div>
+<p id="memberHint"></p>
+<form id="settings" method="post">
+<label for="confirm">Xác nhận mật khẩu</label>
+<input type="password" autocomplete="current-password" id="confirm" required>
+<div id="disableBox" hidden>
+<label for="disableCode">Mã mới trên điện thoại</label>
+<input id="disableCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6 chữ số">
+</div>
+<button id="configure" class="primary">Tạo mã QR</button>
+</form>
+<form id="enroll" method="post" hidden>
+<p>Trong Google Authenticator, nhấn <b>+</b> rồi chọn <b>Quét mã QR</b>. Hoàn tất trong 5 phút.</p>
+<img id="qr" alt="Mã QR thiết lập AuthLab">
+<details><summary>Nhập khóa thủ công trên điện thoại</summary>
+<p>Chọn loại khóa dựa trên thời gian (TOTP).</p>
+<code id="secret"></code></details>
+<label for="activation">Nhập mã từ Google Authenticator</label>
+<input id="activation" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6 chữ số">
+<button class="primary">Xác nhận bật MFA</button>
+<button type="button" id="restart" class="link">Ẩn mã và quay lại</button>
+</form>
+</div>
+<output id="notice" role="status" hidden></output>
+</article>
+<article>
+<div id="instructions">
+<h2>Thực hành với điện thoại</h2>
+<ol class="steps">
+<li><b>Tạo tài khoản thử nghiệm</b><p>Dùng mật khẩu riêng cho buổi học. Máy chủ lưu bản băm Argon2id trong SQLite.</p></li>
+<li><b>Đăng nhập và bật MFA</b><p>Ngừng chia sẻ màn hình trước khi quét QR. Ai có mã này cũng có thể tạo OTP.</p></li>
+<li><b>Đăng xuất và thử lại</b><p>Nhập sai mã để thấy yêu cầu bị chặn. Dùng mã mới để đăng nhập và xem lịch sử.</p></li>
+</ol>
+</div>
+<div id="activity" hidden>
+<div class="row"><h2>Lịch sử đăng nhập</h2><button id="refresh">Làm mới</button></div>
+<p>12 sự kiện gần nhất · Giờ địa phương</p>
+<div id="events"></div>
+</div>
+</article>
 </section>
-<footer>AuthLab　 /　 Thực hành cục bộ · Không gửi mật khẩu lên máy chủ</footer>
-</main>
-<dialog><form method="dialog"><button style="float:right" aria-label="Đóng">×</button></form>
+<footer>AuthLab　 /　 Chỉ dùng tài khoản thử nghiệm · Không chia sẻ mã QR và OTP</footer>
+<dialog><form method="dialog"><button class="close" aria-label="Đóng">×</button></form>
 <h2>Chính sách mật khẩu</h2>
 <p>Ưu tiên độ dài và tính khó đoán. Với đăng nhập chỉ bằng mật khẩu, NIST SP 800-63B-4 yêu cầu tối thiểu 15 ký tự. Dùng trình quản lý mật khẩu để tạo mật khẩu riêng cho từng dịch vụ. Tránh bắt đổi định kỳ nếu chưa có dấu hiệu bị lộ.</p>
 <p>Thang điểm trong bài chỉ xét độ dài và vài mẫu dễ đoán. Hệ thống thực cần đối chiếu danh sách mật khẩu phổ biến hoặc đã lộ và giới hạn số lần đăng nhập sai.</p>
@@ -61,4 +122,5 @@
 <p>Khi mật khẩu bị lộ, kẻ khác vẫn thiếu yếu tố thứ hai. Mã OTP có thể bị lừa lấy, vì vậy đừng chia sẻ mã hoặc duyệt yêu cầu lạ.</p>
 <a href="https://pages.nist.gov/800-63-4/sp800-63b.html" target="_blank" rel="noopener">Đọc hướng dẫn NIST ↗</a></dialog>
 <script src="app.js"></script>
+<script src="account.js"></script>
 </html>
